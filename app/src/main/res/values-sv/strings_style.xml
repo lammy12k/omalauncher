@@ -163,4 +163,5 @@
     <string name="style_icons_smooth">mjuka</string>
     <string name="style_icons_pixel">pixliga</string>
     <string name="style_wallpaper_store">fler i butiken</string>
+    <string name="style_private_apps">privat utrymme-appar</string>
 </resources>

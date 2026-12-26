@@ -37,35 +37,36 @@ jobs:
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
 
-      # Restore & save libghostty-vt before Fetch proot runs so it caches even on test failures.
+      # Restore & save libghostty-vt + proot jniLibs together even on test failures.
       - uses: actions/cache/restore@v5
-        id: ghostty
+        id: native
         with:
           path: |
             app/src/main/jniLibs
             build/ghostty-vt
             build/zig
             ~/.cache/zig
-          key: ghostty-vt-full-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+          key: native-libs-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh', 'scripts/fetch-proot.sh') }}
 
       - name: Build libghostty-vt
-        if: steps.ghostty.outputs.cache-hit != 'true'
+        if: steps.native.outputs.cache-hit != 'true'
         run: scripts/fetch-ghostty-vt.sh
 
-      - uses: actions/cache/save@v5
-        if: always() && steps.ghostty.outputs.cache-hit != 'true'
-        with:
-          path: |
-            app/src/main/jniLibs
-            build/ghostty-vt
-            build/zig
-            ~/.cache/zig
-          key: ghostty-vt-full-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
-
       - name: Fetch proot
+        if: steps.native.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
           scripts/fetch-proot.sh
+
+      - uses: actions/cache/save@v5
+        if: always() && steps.native.outputs.cache-hit != 'true'
+        with:
+          path: |
+            app/src/main/jniLibs
+            build/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: native-libs-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh', 'scripts/fetch-proot.sh') }}
 
       # Restore & save sherpa-onnx immediately after building so it caches even on test failures.
       - uses: actions/cache/restore@v5
