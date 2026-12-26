@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels its run still going; every push to main is tested.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -24,22 +23,22 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      # Reuse the same debug keystore across runs so new APKs update in place without uninstalling.
-      - uses: actions/cache@v6
+      # Restore & save debug keystore even if later test/lint steps fail.
+      - uses: actions/cache/restore@v5
+        id: keystore
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # The NDK scripts/fetch-proot.sh pins; installed up front so AGP doesn't download it mid-build.
       - name: Install the NDK
         run: |
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
 
-      # libghostty-vt, the built-in terminal's engine: cache its compiled jniLibs/build outputs before Fetch proot runs.
-      - uses: actions/cache@v6
+      # Restore & save libghostty-vt before Fetch proot runs so it caches even on test failures.
+      - uses: actions/cache/restore@v5
         id: ghostty
         with:
           path: |
@@ -53,14 +52,23 @@ jobs:
         if: steps.ghostty.outputs.cache-hit != 'true'
         run: scripts/fetch-ghostty-vt.sh
 
-      # Fetch proot so the built-in Arch Linux environment works inside the debug APK.
+      - uses: actions/cache/save@v5
+        if: always() && steps.ghostty.outputs.cache-hit != 'true'
+        with:
+          path: |
+            app/src/main/jniLibs
+            build/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-full-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
       - name: Fetch proot
         run: |
           sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
           scripts/fetch-proot.sh
 
-      # sherpa-onnx, the library voice runs on: the app doesn't compile without it. Kept until the script changes.
-      - uses: actions/cache@v6
+      # Restore & save sherpa-onnx immediately after building so it caches even on test failures.
+      - uses: actions/cache/restore@v5
         id: sherpa
         with:
           path: app/libs
@@ -73,25 +81,33 @@ jobs:
           [ -d "$ANDROID_HOME/cmake/$cmake" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$cmake" >/dev/null
           JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
 
+      - uses: actions/cache/save@v5
+        if: always() && steps.sherpa.outputs.cache-hit != 'true'
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
       - name: Test
         run: ./gradlew :owl:test :app:testFossDebugUnitTest :owl:owlJar
 
-      # The tests of the app's C again, built with AddressSanitizer and UndefinedBehaviorSanitizer (some seconds).
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds with proot included and runs lint checks across both flavors.
       - name: Build and lint
         run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
 
-      # Upload the installable debug APK as a downloadable workflow artifact.
+      - uses: actions/cache/save@v5
+        if: always() && steps.keystore.outputs.cache-hit != 'true'
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: omalauncher-foss-debug
           path: app/build/outputs/apk/foss/debug/*.apk
 
-      # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
