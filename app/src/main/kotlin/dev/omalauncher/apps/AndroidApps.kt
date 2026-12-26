@@ -615,7 +615,7 @@ class AndroidAppCatalog(
                 for ((info, app) in infos.sortedBy { it.second.key !in first }) {
                     val look = DrawnIcons.Look(wanted, day.takeIf { app.component.packageName in calendars })
                     if (app.key !in icons || drawnIcons.outdated(app.key, look)) {
-                        loadIcon(app.key, app.profile, app.clone, app.privateSpace, now = app.key in first, drawn = { drawnIcons.drew(app.key, look) }) { iconPack?.drawable(app.component, dpi) ?: info.getIcon(0) }
+						loadIcon(app.key, app.profile, app.clone, app.privateSpace, drawn = { drawnIcons.drew(app.key, look) }) { iconPack?.drawable(app.component, dpi) ?: info.getIcon(0) }
                     }
                 }
                 // Apps change a shortcut's icon without an update.
