@@ -245,7 +245,7 @@ panel "app drawer" {
     }
     ca {
       personal: "personal"; work: "treball"; apps: "aplicacions"; linux: "linux"; shortcuts: "dreceres"; android: "android"
-      workApps: "aplicacions de treball"; workPaused: "aplicacions de treball en pausa"; linuxApps: "aplicacions de linux"; appStore: "botiga"
+      workApps: "aplicacions de treball"; workPaused: "aplicacions de treball en pausa"; linuxApps: "aplicacions de linux"; appStore: "botiga"; privateSpace: "espai privat"; locked: "bloquejat"; lock: "bloqueja"; unlock: "desbloqueja"
       pin: "afegeix a l'inici"; info: "informació de l'aplicació"; uninstall: "desinstal·la"; remove: "treu"; edit: "edita"; voice: "edita per veu"; share: "comparteix"
       settings: "configuració"; turnOn: "activa"; pause: "posa en pausa"; installing: "instal·lant…"; installLinux: "instal·la linux"
       open: "obre"; ask: "pregunta"; askInstallLinux: "pregunta a un agent · instal·la linux"; askInstallAgent: "pregunta a un agent · instal·la'n un"
@@ -253,7 +253,7 @@ panel "app drawer" {
     }
     hr {
       personal: "osobno"; work: "posao"; apps: "aplikacije"; linux: "linux"; shortcuts: "prečaci"; android: "android"
-      workApps: "poslovne aplikacije"; workPaused: "poslovne aplikacije su pauzirane"; linuxApps: "linux aplikacije"; appStore: "trgovina"
+      workApps: "poslovne aplikacije"; workPaused: "poslovne aplikacije su pauzirane"; linuxApps: "linux aplikacije"; appStore: "trgovina"; privateSpace: "privatni prostor"; locked: "zaključano"; lock: "zaključaj"; unlock: "otključaj"
       pin: "dodaj na početni"; info: "o aplikaciji"; uninstall: "deinstaliraj"; remove: "ukloni"; edit: "uredi"; voice: "uredi glasom"; share: "podijeli"
       settings: "postavke"; turnOn: "uključi"; pause: "pauziraj"; installing: "instaliranje…"; installLinux: "instaliraj linux"
       open: "otvori"; ask: "pitaj"; askInstallLinux: "pitaj agenta · instaliraj linux"; askInstallAgent: "pitaj agenta · instaliraj ga"
@@ -261,7 +261,7 @@ panel "app drawer" {
     }
     bg {
       personal: "лични"; work: "служебни"; apps: "приложения"; linux: "linux"; shortcuts: "преки пътища"; android: "android"
-      workApps: "служебни приложения"; workPaused: "служебните приложения са на пауза"; linuxApps: "приложения на linux"; appStore: "магазин"
+      workApps: "служебни приложения"; workPaused: "служебните приложения са на пауза"; linuxApps: "приложения на linux"; appStore: "магазин"; privateSpace: "лично пространство"; locked: "заключено"; lock: "заключи"; unlock: "отключи"
       pin: "към началния екран"; info: "за приложението"; uninstall: "деинсталиране"; remove: "премахване"; edit: "редактиране"; voice: "редактиране с глас"; share: "споделяне"
       settings: "настройки"; turnOn: "включване"; pause: "пауза"; installing: "инсталиране…"; installLinux: "инсталиране на linux"
       open: "отваряне"; ask: "питане"; askInstallLinux: "въпрос към агент · инсталиране на linux"; askInstallAgent: "въпрос към агент · инсталиране на агент"
@@ -269,7 +269,7 @@ panel "app drawer" {
     }
     sl {
       personal: "osebno"; work: "služba"; apps: "aplikacije"; linux: "linux"; shortcuts: "bližnjice"; android: "android"
-      workApps: "delovne aplikacije"; workPaused: "delovne aplikacije so začasno ustavljene"; linuxApps: "aplikacije za linux"; appStore: "trgovina"
+      workApps: "delovne aplikacije"; workPaused: "delovne aplikacije so začasno ustavljene"; linuxApps: "aplikacije za linux"; appStore: "trgovina"; privateSpace: "zasebni prostor"; locked: "zaklenjeno"; lock: "zakleni"; unlock: "odkleni"
       pin: "dodaj na začetni zaslon"; info: "podatki o aplikaciji"; uninstall: "odmesti"; remove: "odstrani"; edit: "uredi"; voice: "uredi z glasom"; share: "deli"
       settings: "nastavitve"; turnOn: "vklopi"; pause: "začasno ustavi"; installing: "nameščanje…"; installLinux: "namesti linux"
       open: "odpri"; ask: "vprašaj"; askInstallLinux: "vprašaj agenta · namesti linux"; askInstallAgent: "vprašaj agenta · namesti ga"
